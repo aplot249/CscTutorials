@@ -1,11 +1,80 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN" class="layout-root">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CscTutorials</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<frameset cols="25%,75%">
-    <frame name="navigation" src="navigation.html">
-    <frame name="detail" src="CscTutorials.html">
-</frameset>
+<body>
+    <div class="layout" id="layout">
+        <aside class="sidebar">
+            <iframe name="navigation" src="navigation.html" title="目录"></iframe>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <span class="topbar-title">CscTutorials</span>
+            </header>
+            <iframe name="detail" id="detail" src="CscTutorials.html" title="内容"></iframe>
+        </div>
+
+        <div class="backdrop" id="backdrop"></div>
+    </div>
+
+    <script>
+        (function () {
+            var layout = document.getElementById('layout');
+            var btn = document.getElementById('menuBtn');
+            var backdrop = document.getElementById('backdrop');
+            var detail = document.getElementById('detail');
+            var DESKTOP = 1024;
+
+            function setOpen(open) {
+                layout.classList.toggle('is-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            btn.addEventListener('click', function () {
+                setOpen(!layout.classList.contains('is-open'));
+            });
+            backdrop.addEventListener('click', function () { setOpen(false); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') setOpen(false);
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= DESKTOP) setOpen(false);
+            });
+            window.closeSidebar = function () { setOpen(false); };
+
+            // 内容页带有 <base target="_parent">，这里改为：站内链接留在内容区，外部链接新标签打开
+            detail.addEventListener('load', function () {
+                var doc;
+                try { doc = detail.contentDocument; } catch (e) { return; }
+                if (!doc) return;
+
+                var h1 = doc.querySelector('h1');
+                document.title = h1 ? h1.textContent + ' - CscTutorials' : 'CscTutorials';
+
+                doc.addEventListener('click', function (e) {
+                    var a = e.target.closest ? e.target.closest('a') : null;
+                    if (!a) return;
+                    var href = a.getAttribute('href');
+                    if (!href || a.getAttribute('target') === 'detail') return;
+                    if (/^(https?:)?\/\//i.test(href)) {
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                    } else {
+                        a.target = '_self';
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
 </html>
